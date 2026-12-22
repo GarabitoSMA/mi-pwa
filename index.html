@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finanzas Personales</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+  <header>
+    <h1>Finanzas Personales</h1>
+  </header>
+
+  <section class="balance-card">
+    <h2>Balance total</h2>
+    <div id="balance" class="balance-amount">$0.00</div>
+  </section>
+
+  <form id="transaction-form">
+    <div>
+      <label for="type">Tipo</label>
+      <select id="type" required>
+        <option value="income">Ingreso</option>
+        <option value="expense">Gasto</option>
+      </select>
+    </div>
+    <div>
+      <label for="amount">Monto</label>
+      <input type="number" id="amount" step="0.01" min="0.01" required placeholder="0.00">
+    </div>
+    <div>
+      <label for="category">Categoría</label>
+      <select id="category" required>
+        <option value="Salario">Salario</option>
+        <option value="Alimentación">Alimentación</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Vivienda">Vivienda</option>
+        <option value="Servicios">Servicios</option>
+        <option value="Entretenimiento">Entretenimiento</option>
+        <option value="Salud">Salud</option>
+        <option value="Otros">Otros</option>
+      </select>
+    </div>
+    <div>
+      <label for="description">Descripción (opcional)</label>
+      <input type="text" id="description" placeholder="Ej: Supermercado">
+    </div>
+    <div>
+      <label for="date">Fecha</label>
+      <input type="date" id="date" required>
+    </div>
+    <button type="submit">Agregar transacción</button>
+  </form>
+
+  <section class="transactions">
+    <h2>Transacciones</h2>
+    <div id="transaction-list"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
