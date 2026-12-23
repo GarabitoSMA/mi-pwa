@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Finanzas Personales</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="manifest" href="manifest.json">
@@ -11,54 +11,123 @@
 </head>
 <body>
   <header>
-    <h1>Finanzas Personales</h1>
+    <h1>Finanzas</h1>
   </header>
 
-  <section class="balance-card">
-    <h2>Balance total</h2>
-    <div id="balance" class="balance-amount">$0.00</div>
-  </section>
+  <main id="app">
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view active">
+      <div class="card balance-card">
+        <h2>Balance total</h2>
+        <div id="total-balance" class="big-amount">$0.00</div>
+      </div>
+      <div class="card">
+        <h2>Este mes</h2>
+        <div class="stats">
+          <div><span>Ingresos</span><strong id="month-income">$0.00</strong></div>
+          <div><span>Gastos</span><strong id="month-expense">$0.00</strong></div>
+          <div><span>Balance</span><strong id="month-balance">$0.00</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Últimas transacciones</h2>
+        <div id="recent-transactions"></div>
+      </div>
+    </section>
 
-  <form id="transaction-form">
-    <div>
-      <label for="type">Tipo</label>
-      <select id="type" required>
-        <option value="income">Ingreso</option>
-        <option value="expense">Gasto</option>
-      </select>
-    </div>
-    <div>
-      <label for="amount">Monto</label>
-      <input type="number" id="amount" step="0.01" min="0.01" required placeholder="0.00">
-    </div>
-    <div>
-      <label for="category">Categoría</label>
-      <select id="category" required>
-        <option value="Salario">Salario</option>
-        <option value="Alimentación">Alimentación</option>
-        <option value="Transporte">Transporte</option>
-        <option value="Vivienda">Vivienda</option>
-        <option value="Servicios">Servicios</option>
-        <option value="Entretenimiento">Entretenimiento</option>
-        <option value="Salud">Salud</option>
-        <option value="Otros">Otros</option>
-      </select>
-    </div>
-    <div>
-      <label for="description">Descripción (opcional)</label>
-      <input type="text" id="description" placeholder="Ej: Supermercado">
-    </div>
-    <div>
-      <label for="date">Fecha</label>
-      <input type="date" id="date" required>
-    </div>
-    <button type="submit">Agregar transacción</button>
-  </form>
+    <!-- Transacciones -->
+    <section id="view-transactions" class="view">
+      <button id="btn-new-transaction" class="primary">+ Nueva transacción</button>
+      <div id="transaction-list" class="list"></div>
+    </section>
 
-  <section class="transactions">
-    <h2>Transacciones</h2>
-    <div id="transaction-list"></div>
-  </section>
+    <!-- Categorías -->
+    <section id="view-categories" class="view">
+      <button id="btn-new-category" class="primary">+ Nueva categoría</button>
+      <div id="category-list" class="list"></div>
+    </section>
+
+    <!-- Reportes -->
+    <section id="view-reports" class="view">
+      <div class="card">
+        <label>Mes</label>
+        <input type="month" id="report-month">
+      </div>
+      <div class="card" id="report-summary"></div>
+      <div class="card">
+        <h2>Por categoría</h2>
+        <div id="report-categories"></div>
+      </div>
+    </section>
+
+    <!-- Configuración -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2>Datos</h2>
+        <button id="btn-export" class="secondary">Exportar datos (JSON)</button>
+        <button id="btn-import" class="secondary">Importar datos (JSON)</button>
+        <input type="file" id="import-file" accept=".json" hidden>
+      </div>
+      <div class="card">
+        <p class="muted">Los datos se almacenan únicamente en este dispositivo. La sincronización se definirá al final del proyecto.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de transacción -->
+  <div id="modal-transaction" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modal-transaction-title">Nueva transacción</h2>
+      <form id="form-transaction">
+        <input type="hidden" id="tx-id">
+        <label>Tipo</label>
+        <select id="tx-type" required>
+          <option value="income">Ingreso</option>
+          <option value="expense">Gasto</option>
+        </select>
+        <label>Monto</label>
+        <input type="number" id="tx-amount" step="0.01" min="0.01" required>
+        <label>Categoría</label>
+        <select id="tx-category" required></select>
+        <label>Descripción</label>
+        <input type="text" id="tx-description">
+        <label>Fecha</label>
+        <input type="date" id="tx-date" required>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-tx" class="secondary">Cancelar</button>
+          <button type="submit" class="primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de categoría -->
+  <div id="modal-category" class="modal hidden">
+    <div class="modal-content">
+      <h2>Nueva categoría</h2>
+      <form id="form-category">
+        <label>Nombre</label>
+        <input type="text" id="cat-name" required>
+        <label>Tipo</label>
+        <select id="cat-type" required>
+          <option value="income">Ingreso</option>
+          <option value="expense">Gasto</option>
+        </select>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-cat" class="secondary">Cancelar</button>
+          <button type="submit" class="primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button data-view="dashboard" class="nav-btn active">Resumen</button>
+    <button data-view="transactions" class="nav-btn">Transacciones</button>
+    <button data-view="categories" class="nav-btn">Categorías</button>
+    <button data-view="reports" class="nav-btn">Reportes</button>
+    <button data-view="settings" class="nav-btn">Ajustes</button>
+  </nav>
 
   <script src="app.js"></script>
 </body>
