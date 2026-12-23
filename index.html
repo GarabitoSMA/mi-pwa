@@ -10,30 +10,51 @@
   <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-  <header>
-    <h1>Finance</h1>
-    <div class="summary">
-      <div class="summary-item">
-        <span class="label">Saldo total</span>
-        <span class="amount" id="total-balance">$0.00</span>
+  <div id="view-home" class="view active">
+    <header>
+      <h1>Finance</h1>
+      <div class="summary">
+        <div class="summary-item">
+          <span class="label">Saldo total</span>
+          <span class="amount" id="total-balance">$0.00</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Ingresos este mes</span>
+          <span class="amount green" id="monthly-income">$0.00</span>
+        </div>
       </div>
-      <div class="summary-item">
-        <span class="label">Ingresos este mes</span>
-        <span class="amount green" id="monthly-income">$0.00</span>
-      </div>
-    </div>
-  </header>
+    </header>
 
-  <div class="tabs">
-    <button class="tab active" data-filter="all">Todos</button>
-    <button class="tab" data-filter="account">Cuentas</button>
-    <button class="tab" data-filter="card">Tarjetas</button>
-    <button class="tab" data-filter="loan">Préstamos</button>
+    <div class="tabs">
+      <button class="tab active" data-filter="all">Todos</button>
+      <button class="tab" data-filter="account">Cuentas</button>
+      <button class="tab" data-filter="card">Tarjetas</button>
+      <button class="tab" data-filter="loan">Préstamos</button>
+    </div>
+
+    <main id="products-list" class="products"></main>
+    <button id="btn-add" class="fab">+</button>
   </div>
 
-  <main id="products-list" class="products"></main>
+  <div id="view-transactions" class="view">
+    <header><h1>Transacciones</h1></header>
+    <main id="transactions-list" class="products"></main>
+    <button id="btn-add-tx" class="fab">+</button>
+  </div>
 
-  <button id="btn-add" class="fab">+</button>
+  <div id="view-budget" class="view">
+    <header><h1>Presupuestos</h1></header>
+    <main id="budget-list" class="products"></main>
+    <button id="btn-add-budget" class="fab">+</button>
+  </div>
+
+  <div id="view-profile" class="view">
+    <header><h1>Perfil</h1></header>
+    <main class="profile">
+      <div class="product"><div class="product-info"><div class="product-name">Notificaciones</div><div class="product-number">Alertas de pagos próximos</div></div><button id="btn-notify" class="primary" style="padding:0.5rem 1rem;font-size:0.85rem;">Activar</button></div>
+      <div class="product"><div class="product-info"><div class="product-name">Exportar datos</div><div class="product-number">Descargar JSON</div></div><button id="btn-export" class="primary" style="padding:0.5rem 1rem;font-size:0.85rem;">Exportar</button></div>
+    </main>
+  </div>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-view="home">
@@ -54,6 +75,7 @@
     </button>
   </nav>
 
+  <!-- Modal Producto -->
   <div id="modal" class="modal hidden">
     <div class="modal-content">
       <h2 id="modal-title">Nuevo producto</h2>
@@ -75,6 +97,50 @@
         <input type="date" id="prod-payment">
         <div class="modal-actions">
           <button type="button" id="btn-cancel" class="secondary">Cancelar</button>
+          <button type="submit" class="primary">Guardar</button>
+          <button type="button" id="btn-delete" class="secondary" style="display:none;background:#fee2e2;color:#dc2626;">Eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Transacción -->
+  <div id="modal-tx" class="modal hidden">
+    <div class="modal-content">
+      <h2>Nueva transacción</h2>
+      <form id="form-tx">
+        <label>Producto</label>
+        <select id="tx-product" required></select>
+        <label>Tipo</label>
+        <select id="tx-type" required>
+          <option value="income">Ingreso</option>
+          <option value="expense">Gasto</option>
+        </select>
+        <label>Monto</label>
+        <input type="number" id="tx-amount" step="0.01" required>
+        <label>Descripción</label>
+        <input type="text" id="tx-desc">
+        <label>Fecha</label>
+        <input type="date" id="tx-date" required>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-tx" class="secondary">Cancelar</button>
+          <button type="submit" class="primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Presupuesto -->
+  <div id="modal-budget" class="modal hidden">
+    <div class="modal-content">
+      <h2>Nueva categoría</h2>
+      <form id="form-budget">
+        <label>Categoría</label>
+        <input type="text" id="budget-name" required>
+        <label>Límite anual</label>
+        <input type="number" id="budget-limit" step="0.01" required>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-budget" class="secondary">Cancelar</button>
           <button type="submit" class="primary">Guardar</button>
         </div>
       </form>
