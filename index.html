@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Finance</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+  <header>
+    <h1>Finance</h1>
+    <div class="summary">
+      <div class="summary-item">
+        <span class="label">Saldo total</span>
+        <span class="amount" id="total-balance">$0.00</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Ingresos este mes</span>
+        <span class="amount green" id="monthly-income">$0.00</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-filter="all">Todos</button>
+    <button class="tab" data-filter="account">Cuentas</button>
+    <button class="tab" data-filter="card">Tarjetas</button>
+    <button class="tab" data-filter="loan">Préstamos</button>
+  </div>
+
+  <main id="products-list" class="products"></main>
+
+  <button id="btn-add" class="fab">+</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Inicio
+    </button>
+    <button class="nav-btn" data-view="transactions">
+      <svg viewBox="0 0 24 24"><path d="M7 11h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zm-9 4h2v2H6zm4 0h2v2h-2zm4 0h2v2h-2z"/></svg>
+      Transacciones
+    </button>
+    <button class="nav-btn" data-view="budget">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+      Presupuestos
+    </button>
+    <button class="nav-btn" data-view="profile">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      Perfil
+    </button>
+  </nav>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modal-title">Nuevo producto</h2>
+      <form id="form-product">
+        <input type="hidden" id="prod-id">
+        <label>Tipo</label>
+        <select id="prod-type" required>
+          <option value="account">Cuenta</option>
+          <option value="card">Tarjeta</option>
+          <option value="loan">Préstamo</option>
+        </select>
+        <label>Nombre / Banco</label>
+        <input type="text" id="prod-name" required>
+        <label>Número (últimos 4 dígitos)</label>
+        <input type="text" id="prod-number" maxlength="4" placeholder="1234">
+        <label>Saldo / Deuda</label>
+        <input type="number" id="prod-balance" step="0.01" required>
+        <label>Fecha de pago</label>
+        <input type="date" id="prod-payment">
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel" class="secondary">Cancelar</button>
+          <button type="submit" class="primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

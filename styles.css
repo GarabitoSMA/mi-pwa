@@ -1,0 +1,234 @@
+:root {
+  --green: #22c55e;
+  --green-light: #dcfce7;
+  --text: #000000;
+  --muted: #6b7280;
+  --bg: #ffffff;
+  --border: #e5e7eb;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 80px;
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+
+header {
+  padding: 1.5rem 1.25rem 1rem;
+}
+
+header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+.summary {
+  display: flex;
+  gap: 2rem;
+}
+
+.summary-item .label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.summary-item .amount {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.summary-item .amount.green { color: var(--green); }
+
+.tabs {
+  display: flex;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.tab {
+  background: none;
+  border: none;
+  padding: 0.75rem 0.5rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+  position: relative;
+  flex: 1;
+  text-align: center;
+}
+
+.tab.active {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 20%;
+  right: 20%;
+  height: 2px;
+  background: var(--green);
+}
+
+.products {
+  padding: 0.5rem 0;
+}
+
+.product {
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  gap: 0.875rem;
+}
+
+.product-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.product-icon svg { width: 22px; height: 22px; fill: var(--green); }
+
+.product-info { flex: 1; }
+.product-name { font-weight: 600; font-size: 1rem; }
+.product-number { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+
+.product-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.product-balance { font-weight: 700; font-size: 1.05rem; color: var(--green); }
+.product-badge {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--green-light);
+  color: var(--green);
+  font-weight: 600;
+}
+
+.chevron { color: var(--muted); font-size: 1.1rem; margin-left: 0.5rem; }
+
+.fab {
+  position: fixed;
+  bottom: 90px;
+  right: 1.25rem;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--green);
+  color: white;
+  border: none;
+  font-size: 1.75rem;
+  font-weight: 300;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+  z-index: 20;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 0.5rem 0 0.75rem;
+  z-index: 30;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+  gap: 0.2rem;
+  flex: 1;
+}
+
+.nav-btn.active { color: var(--green); }
+.nav-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: flex-end;
+  z-index: 40;
+}
+
+.modal.hidden { display: none; }
+
+.modal-content {
+  background: white;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  border-radius: 16px 16px 0 0;
+  padding: 1.5rem 1.25rem 2rem;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-content h2 { margin-bottom: 1.25rem; font-size: 1.25rem; }
+
+label { display: block; font-size: 0.85rem; margin: 0.75rem 0 0.35rem; color: var(--muted); }
+input, select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+button.primary, button.secondary {
+  flex: 1;
+  padding: 0.85rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+}
+
+button.primary { background: var(--green); color: white; }
+button.secondary { background: #f3f4f6; color: var(--text); }
+
+.empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--muted);
+}
