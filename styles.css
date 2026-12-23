@@ -1,13 +1,13 @@
 :root {
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
-  --success: #16a34a;
-  --danger: #dc2626;
-  --bg: #f1f5f9;
-  --card: #ffffff;
-  --text: #1e293b;
-  --muted: #64748b;
-  --border: #e2e8f0;
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --border: #334155;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -19,82 +19,113 @@ body {
   padding-bottom: 70px;
   max-width: 600px;
   margin: 0 auto;
+  min-height: 100vh;
 }
 
 header {
-  background: var(--primary);
-  color: white;
+  background: var(--card);
   padding: 1rem;
   text-align: center;
+  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
-header h1 { font-size: 1.25rem; font-weight: 600; }
+header h1 { font-size: 1.2rem; font-weight: 600; }
+
+.tabs {
+  display: flex;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab {
+  flex: 1;
+  min-width: 80px;
+  background: none;
+  color: var(--muted);
+  border: none;
+  padding: 0.75rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.tab.active {
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
 
 main { padding: 1rem; }
 
 .view { display: none; }
 .view.active { display: block; }
 
-.card {
+.summary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.summary-card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 0.875rem;
+  border: 1px solid var(--border);
+}
+.summary-card span { font-size: 0.75rem; color: var(--muted); display: block; }
+.summary-card strong { font-size: 1.1rem; }
+
+.list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.product-card {
   background: var(--card);
   border-radius: 12px;
   padding: 1rem;
-  margin-bottom: 1rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
 }
-
-.balance-card { text-align: center; }
-.big-amount {
-  font-size: 2.25rem;
-  font-weight: 700;
-  margin-top: 0.25rem;
-}
+.product-info { flex: 1; }
+.product-name { font-weight: 600; font-size: 1rem; }
+.product-meta { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+.product-balance { font-weight: 700; font-size: 1.15rem; text-align: right; }
 .positive { color: var(--success); }
 .negative { color: var(--danger); }
 
-.stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; text-align: center; margin-top: 0.5rem; }
-.stats span { display: block; font-size: 0.75rem; color: var(--muted); }
-.stats strong { font-size: 1rem; }
+.badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #334155;
+  margin-left: 0.5rem;
+}
+.badge.account { background: #1e40af; }
+.badge.card { background: #7c3aed; }
+.badge.loan { background: #b45309; }
 
-button {
+.fab {
+  position: fixed;
+  bottom: 80px;
+  right: 1rem;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 1.75rem;
   border: none;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  font-family: inherit;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 20;
 }
-.primary { background: var(--primary); color: white; width: 100%; margin-bottom: 1rem; }
-.primary:hover { background: var(--primary-dark); }
-.secondary { background: #e2e8f0; color: var(--text); width: 100%; margin-bottom: 0.5rem; }
-
-.list { display: flex; flex-direction: column; gap: 0.5rem; }
-
-.item {
-  background: var(--card);
-  border-radius: 10px;
-  padding: 0.875rem 1rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-}
-.item-info { flex: 1; }
-.item-title { font-weight: 600; }
-.item-sub { font-size: 0.8rem; color: var(--muted); }
-.item-amount { font-weight: 700; margin-right: 0.5rem; }
-.item-actions button { background: none; padding: 0.25rem 0.5rem; font-size: 1.1rem; width: auto; }
 
 .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  background: white;
+  background: var(--card);
   display: flex;
   border-top: 1px solid var(--border);
   max-width: 600px;
@@ -103,42 +134,45 @@ button {
 .nav-btn {
   flex: 1;
   background: none;
-  padding: 0.75rem 0.25rem;
-  font-size: 0.7rem;
   color: var(--muted);
-  border-radius: 0;
+  border: none;
+  padding: 0.75rem;
+  font-size: 0.8rem;
 }
-.nav-btn.active { color: var(--primary); font-weight: 600; }
+.nav-btn.active { color: var(--accent); font-weight: 600; }
 
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.5);
+  background: rgba(0,0,0,0.6);
   display: flex;
   align-items: flex-end;
   z-index: 100;
 }
 .modal.hidden { display: none; }
 .modal-content {
-  background: white;
+  background: var(--card);
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
   border-radius: 16px 16px 0 0;
   padding: 1.25rem;
-  max-height: 90vh;
-  overflow-y: auto;
 }
-.modal-content label { display: block; margin: 0.75rem 0 0.25rem; font-size: 0.875rem; font-weight: 500; }
+.modal-content label { display: block; margin: 0.75rem 0 0.25rem; font-size: 0.875rem; }
 .modal-content input, .modal-content select {
   width: 100%;
   padding: 0.75rem;
+  background: #0f172a;
   border: 1px solid var(--border);
   border-radius: 8px;
+  color: var(--text);
   font-size: 1rem;
 }
 .modal-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
-.modal-actions button { flex: 1; }
+.modal-actions button { flex: 1; border-radius: 8px; padding: 0.75rem; font-weight: 500; }
+.primary { background: var(--accent); color: white; border: none; }
+.secondary { background: #334155; color: var(--text); border: none; }
 
-.muted { color: var(--muted); font-size: 0.9rem; }
-.empty { text-align: center; color: var(--muted); padding: 2rem; }
+.card { background: var(--card); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--border); }
+.card h2 { font-size: 1rem; margin-bottom: 0.75rem; }
+.empty { text-align: center; color: var(--muted); padding: 1.5rem; }

@@ -1,11 +1,11 @@
 {
-  "name": "Finanzas Personales",
+  "name": "Mis Finanzas",
   "short_name": "Finanzas",
-  "description": "Aplicación de finanzas personales",
+  "description": "Control de cuentas, tarjetas y préstamos",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f8f9fa",
-  "theme_color": "#2563eb",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "icons": [
     {
       "src": "icon-192.png",

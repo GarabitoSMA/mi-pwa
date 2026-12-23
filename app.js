@@ -1,84 +1,77 @@
-// IndexedDB setup
 const DB_NAME = 'FinanzasDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let db;
+let currentFilter = 'all';
 
 function openDB() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-    request.onupgradeneeded = (e) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => resolve(req.result);
+    req.onupgradeneeded = (e) => {
       const database = e.target.result;
-      if (!database.objectStoreNames.contains('transactions')) {
-        database.createObjectStore('transactions', { keyPath: 'id', autoIncrement: true });
+      if (!database.objectStoreNames.contains('products')) {
+        database.createObjectStore('products', { keyPath: 'id', autoIncrement: true });
       }
-      if (!database.objectStoreNames.contains('categories')) {
-        const store = database.createObjectStore('categories', { keyPath: 'id', autoIncrement: true });
-        store.createIndex('type', 'type');
+      if (!database.objectStoreNames.contains('transactions')) {
+        const store = database.createObjectStore('transactions', { keyPath: 'id', autoIncrement: true });
+        store.createIndex('productId', 'productId');
       }
     };
   });
 }
 
-async function initDB() {
+async function init() {
   db = await openDB();
-  const cats = await getAll('categories');
-  if (cats.length === 0) {
-    const defaults = [
-      { name: 'Salario', type: 'income' },
-      { name: 'Otros ingresos', type: 'income' },
-      { name: 'Alimentación', type: 'expense' },
-      { name: 'Transporte', type: 'expense' },
-      { name: 'Vivienda', type: 'expense' },
-      { name: 'Servicios', type: 'expense' },
-      { name: 'Entretenimiento', type: 'expense' },
-      { name: 'Salud', type: 'expense' },
-      { name: 'Otros', type: 'expense' }
-    ];
-    for (const c of defaults) await add('categories', c);
+  renderDashboard();
+  renderAdvice();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js');
   }
 }
 
-function getAll(storeName) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readonly');
-    const store = tx.objectStore(storeName);
-    const req = store.getAll();
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+function getAll(store) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readonly');
+    const r = tx.objectStore(store).getAll();
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function addItem(store, item) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    const r = tx.objectStore(store).add(item);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function updateItem(store, item) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    const r = tx.objectStore(store).put(item);
+    r.onsuccess = () => res();
+    r.onerror = () => rej(r.error);
+  });
+}
+function deleteItem(store, id) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    const r = tx.objectStore(store).delete(id);
+    r.onsuccess = () => res();
+    r.onerror = () => rej(r.error);
   });
 }
 
-function add(storeName, item) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    const store = tx.objectStore(storeName);
-    const req = store.add(item);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentFilter = tab.dataset.filter;
+    renderDashboard();
   });
-}
-
-function update(storeName, item) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    const store = tx.objectStore(storeName);
-    const req = store.put(item);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-function remove(storeName, id) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    const store = tx.objectStore(storeName);
-    const req = store.delete(id);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-  });
-}
+});
 
 // Navigation
 document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -87,232 +80,112 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('view-' + btn.dataset.view).classList.add('active');
-    if (btn.dataset.view === 'dashboard') renderDashboard();
-    if (btn.dataset.view === 'transactions') renderTransactions();
-    if (btn.dataset.view === 'categories') renderCategories();
-    if (btn.dataset.view === 'reports') renderReports();
+    if (btn.dataset.view === 'advice') renderAdvice();
   });
 });
 
-// Dashboard
 async function renderDashboard() {
-  const txs = await getAll('transactions');
-  const total = txs.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
-  const balEl = document.getElementById('total-balance');
-  balEl.textContent = formatMoney(total);
-  balEl.className = 'big-amount ' + (total >= 0 ? 'positive' : 'negative');
+  const products = await getAll('products');
+  const filtered = currentFilter === 'all' ? products : products.filter(p => p.type === currentFilter);
 
-  const now = new Date();
-  const month = now.toISOString().slice(0, 7);
-  const monthTxs = txs.filter(t => t.date.startsWith(month));
-  const income = monthTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-  const expense = monthTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-  document.getElementById('month-income').textContent = formatMoney(income);
-  document.getElementById('month-expense').textContent = formatMoney(expense);
-  document.getElementById('month-balance').textContent = formatMoney(income - expense);
+  // Summary
+  const accounts = products.filter(p => p.type === 'account');
+  const cards = products.filter(p => p.type === 'card');
+  const loans = products.filter(p => p.type === 'loan');
+  const totalAccounts = accounts.reduce((s, p) => s + Number(p.balance), 0);
+  const totalDebt = [...cards, ...loans].reduce((s, p) => s + Math.abs(Number(p.balance)), 0);
 
-  const recent = [...txs].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
-  const cont = document.getElementById('recent-transactions');
-  cont.innerHTML = recent.length ? recent.map(t => `
-    <div class="item">
-      <div class="item-info">
-        <div class="item-title">${t.category}</div>
-        <div class="item-sub">${formatDate(t.date)}${t.description ? ' · ' + t.description : ''}</div>
-      </div>
-      <div class="item-amount ${t.type}">${t.type === 'income' ? '+' : '-'}${formatMoney(t.amount)}</div>
-    </div>
-  `).join('') : '<div class="empty">Sin transacciones</div>';
-}
+  document.getElementById('summary-cards').innerHTML = `
+    <div class="summary-card"><span>Disponible</span><strong class="positive">${formatMoney(totalAccounts)}</strong></div>
+    <div class="summary-card"><span>Deuda total</span><strong class="negative">${formatMoney(totalDebt)}</strong></div>
+  `;
 
-// Transactions
-async function renderTransactions() {
-  const txs = await getAll('transactions');
-  const sorted = [...txs].sort((a, b) => new Date(b.date) - new Date(a.date));
-  const list = document.getElementById('transaction-list');
-  list.innerHTML = sorted.length ? sorted.map(t => `
-    <div class="item">
-      <div class="item-info">
-        <div class="item-title">${t.category}</div>
-        <div class="item-sub">${formatDate(t.date)}${t.description ? ' · ' + t.description : ''}</div>
-      </div>
-      <div class="item-amount ${t.type}">${t.type === 'income' ? '+' : '-'}${formatMoney(t.amount)}</div>
-      <div class="item-actions">
-        <button onclick="editTransaction(${t.id})">✎</button>
-        <button onclick="deleteTransaction(${t.id})">✕</button>
-      </div>
-    </div>
-  `).join('') : '<div class="empty">No hay transacciones</div>';
-}
-
-async function openTransactionModal(tx = null) {
-  const cats = await getAll('categories');
-  const select = document.getElementById('tx-category');
-  select.innerHTML = cats.map(c => `<option value="${c.name}" data-type="${c.type}">${c.name}</option>`).join('');
-  document.getElementById('modal-transaction-title').textContent = tx ? 'Editar transacción' : 'Nueva transacción';
-  document.getElementById('tx-id').value = tx ? tx.id : '';
-  document.getElementById('tx-type').value = tx ? tx.type : 'expense';
-  document.getElementById('tx-amount').value = tx ? tx.amount : '';
-  document.getElementById('tx-category').value = tx ? tx.category : '';
-  document.getElementById('tx-description').value = tx ? (tx.description || '') : '';
-  document.getElementById('tx-date').value = tx ? tx.date : new Date().toISOString().slice(0, 10);
-  document.getElementById('modal-transaction').classList.remove('hidden');
-}
-
-document.getElementById('btn-new-transaction').addEventListener('click', () => openTransactionModal());
-document.getElementById('btn-cancel-tx').addEventListener('click', () => document.getElementById('modal-transaction').classList.add('hidden'));
-
-document.getElementById('form-transaction').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const id = document.getElementById('tx-id').value;
-  const tx = {
-    type: document.getElementById('tx-type').value,
-    amount: parseFloat(document.getElementById('tx-amount').value),
-    category: document.getElementById('tx-category').value,
-    description: document.getElementById('tx-description').value.trim(),
-    date: document.getElementById('tx-date').value
-  };
-  if (id) {
-    tx.id = Number(id);
-    await update('transactions', tx);
-  } else {
-    await add('transactions', tx);
+  const list = document.getElementById('products-list');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">No hay productos en esta categoría</div>';
+    return;
   }
-  document.getElementById('modal-transaction').classList.add('hidden');
-  renderTransactions();
-  renderDashboard();
-});
-
-async function editTransaction(id) {
-  const txs = await getAll('transactions');
-  const tx = txs.find(t => t.id === id);
-  if (tx) openTransactionModal(tx);
-}
-
-async function deleteTransaction(id) {
-  if (confirm('¿Eliminar esta transacción?')) {
-    await remove('transactions', id);
-    renderTransactions();
-    renderDashboard();
-  }
-}
-
-// Categories
-async function renderCategories() {
-  const cats = await getAll('categories');
-  const list = document.getElementById('category-list');
-  list.innerHTML = cats.map(c => `
-    <div class="item">
-      <div class="item-info">
-        <div class="item-title">${c.name}</div>
-        <div class="item-sub">${c.type === 'income' ? 'Ingreso' : 'Gasto'}</div>
+  list.innerHTML = filtered.map(p => `
+    <div class="product-card">
+      <div class="product-info">
+        <div class="product-name">${p.name} <span class="badge ${p.type}">${typeLabel(p.type)}</span></div>
+        <div class="product-meta">${p.paymentDate ? 'Pago: ' + formatDate(p.paymentDate) : 'Sin fecha de pago'}</div>
       </div>
-      <div class="item-actions">
-        <button onclick="deleteCategory(${c.id})">✕</button>
-      </div>
+      <div class="product-balance ${p.type === 'account' ? 'positive' : 'negative'}">${formatMoney(p.balance)}</div>
     </div>
   `).join('');
 }
 
-document.getElementById('btn-new-category').addEventListener('click', () => document.getElementById('modal-category').classList.remove('hidden'));
-document.getElementById('btn-cancel-cat').addEventListener('click', () => document.getElementById('modal-category').classList.add('hidden'));
-
-document.getElementById('form-category').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  await add('categories', {
-    name: document.getElementById('cat-name').value.trim(),
-    type: document.getElementById('cat-type').value
-  });
-  document.getElementById('modal-category').classList.add('hidden');
-  document.getElementById('form-category').reset();
-  renderCategories();
-});
-
-async function deleteCategory(id) {
-  if (confirm('¿Eliminar esta categoría?')) {
-    await remove('categories', id);
-    renderCategories();
-  }
+function typeLabel(t) {
+  return t === 'account' ? 'Cuenta' : t === 'card' ? 'Tarjeta' : 'Préstamo';
 }
 
-// Reports
-document.getElementById('report-month').value = new Date().toISOString().slice(0, 7);
-document.getElementById('report-month').addEventListener('change', renderReports);
+// Add product
+document.getElementById('btn-add-product').addEventListener('click', () => {
+  document.getElementById('modal-product-title').textContent = 'Nuevo producto';
+  document.getElementById('form-product').reset();
+  document.getElementById('prod-id').value = '';
+  document.getElementById('modal-product').classList.remove('hidden');
+});
+document.getElementById('btn-cancel-prod').addEventListener('click', () => document.getElementById('modal-product').classList.add('hidden'));
 
-async function renderReports() {
-  const month = document.getElementById('report-month').value;
+document.getElementById('form-product').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const product = {
+    type: document.getElementById('prod-type').value,
+    name: document.getElementById('prod-name').value.trim(),
+    balance: parseFloat(document.getElementById('prod-balance').value),
+    paymentDate: document.getElementById('prod-payment').value || null
+  };
+  const id = document.getElementById('prod-id').value;
+  if (id) {
+    product.id = Number(id);
+    await updateItem('products', product);
+  } else {
+    await addItem('products', product);
+  }
+  document.getElementById('modal-product').classList.add('hidden');
+  renderDashboard();
+});
+
+// Advice
+async function renderAdvice() {
+  const products = await getAll('products');
+  const today = new Date();
+  const upcoming = products.filter(p => {
+    if (!p.paymentDate) return false;
+    const d = new Date(p.paymentDate);
+    const diff = (d - today) / (1000 * 60 * 60 * 24);
+    return diff >= 0 && diff <= 7;
+  });
+
+  document.getElementById('alerts').innerHTML = upcoming.length
+    ? upcoming.map(p => `<div class="product-meta">• ${p.name}: pago el ${formatDate(p.paymentDate)}</div>`).join('')
+    : '<div class="empty">No hay pagos en los próximos 7 días</div>';
+
+  const byInterest = [...products].filter(p => p.type !== 'account').sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
+  document.getElementById('comparisons').innerHTML = byInterest.length
+    ? byInterest.slice(0, 3).map(p => `<div>• ${p.name}: ${formatMoney(Math.abs(p.balance))} de deuda</div>`).join('')
+    : '<div class="empty">Sin productos para comparar</div>';
+
   const txs = await getAll('transactions');
-  const monthTxs = txs.filter(t => t.date.startsWith(month));
+  const month = new Date().toISOString().slice(0, 7);
+  const monthTxs = txs.filter(t => t.date && t.date.startsWith(month));
   const income = monthTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const expense = monthTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-  document.getElementById('report-summary').innerHTML = `
-    <div class="stats">
-      <div><span>Ingresos</span><strong class="positive">${formatMoney(income)}</strong></div>
-      <div><span>Gastos</span><strong class="negative">${formatMoney(expense)}</strong></div>
-      <div><span>Balance</span><strong>${formatMoney(income - expense)}</strong></div>
-    </div>
+  document.getElementById('monthly-summary').innerHTML = `
+    <div>Ingresos: <strong class="positive">${formatMoney(income)}</strong></div>
+    <div>Gastos: <strong class="negative">${formatMoney(expense)}</strong></div>
+    <div>Balance: <strong>${formatMoney(income - expense)}</strong></div>
   `;
-  const byCat = {};
-  monthTxs.forEach(t => {
-    if (!byCat[t.category]) byCat[t.category] = 0;
-    byCat[t.category] += t.type === 'income' ? t.amount : -t.amount;
-  });
-  const cont = document.getElementById('report-categories');
-  cont.innerHTML = Object.keys(byCat).length ? Object.entries(byCat).map(([cat, amt]) => `
-    <div class="item">
-      <div class="item-title">${cat}</div>
-      <div class="item-amount ${amt >= 0 ? 'positive' : 'negative'}">${formatMoney(amt)}</div>
-    </div>
-  `).join('') : '<div class="empty">Sin datos en este mes</div>';
 }
 
-// Settings - Export / Import
-document.getElementById('btn-export').addEventListener('click', async () => {
-  const data = {
-    transactions: await getAll('transactions'),
-    categories: await getAll('categories'),
-    exportedAt: new Date().toISOString()
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `finanzas-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-});
-
-document.getElementById('btn-import').addEventListener('click', () => document.getElementById('import-file').click());
-document.getElementById('import-file').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const text = await file.text();
-  try {
-    const data = JSON.parse(text);
-    if (confirm('Esto reemplazará todos los datos actuales. ¿Continuar?')) {
-      // Clear and re-add (simple approach)
-      const txStore = db.transaction(['transactions', 'categories'], 'readwrite');
-      txStore.objectStore('transactions').clear();
-      txStore.objectStore('categories').clear();
-      for (const t of data.transactions || []) await add('transactions', t);
-      for (const c of data.categories || []) await add('categories', c);
-      alert('Datos importados correctamente');
-      location.reload();
-    }
-  } catch (err) {
-    alert('Archivo inválido');
-  }
-});
-
-// Helpers
 function formatMoney(n) {
-  return '$' + Number(n).toFixed(2);
+  return '$' + Number(n || 0).toFixed(2);
 }
 function formatDate(d) {
+  if (!d) return '';
   return new Date(d + 'T00:00:00').toLocaleDateString('es-ES');
 }
 
-// Init
-initDB().then(() => {
-  renderDashboard();
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./service-worker.js');
-  }
-});
+init();
